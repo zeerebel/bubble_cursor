@@ -240,7 +240,7 @@ t_check( 'family: registers slug flux-bubble-cursor, group cursor, name Flux Bub
 t_check( 'family: registered version is BUBBLE_CURSOR_VERSION', BUBBLE_CURSOR_VERSION === ( $reg['version'] ?? '' ) );
 t_check( 'family: settings_url points at the real settings page', is_callable( $reg['settings_url'] ?? null ) && false !== strpos( call_user_func( $reg['settings_url'] ), 'options-general.php?page=bubble-cursor' ) );
 $kit_core = dirname( __DIR__ ) . '/bubble-cursor/includes/flux-family/core.php';
-t_check( 'family: offers the bundled core.php (inside bubble-cursor/)', isset( $flux_family_offers['1.0.0'] ) && $flux_family_offers['1.0.0'] === $kit_core && is_readable( $kit_core ), $flux_family_offers );
+t_check( 'family: offers the bundled core.php (inside bubble-cursor/)', isset( $flux_family_offers['1.0.1'] ) && $flux_family_offers['1.0.1'] === $kit_core && is_readable( $kit_core ), $flux_family_offers );
 
 // Front end: booting the kit loads nothing and prints nothing.
 $GLOBALS['s']['admin'] = false;

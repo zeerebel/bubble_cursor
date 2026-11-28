@@ -106,7 +106,8 @@ switch ( $scenario ) {
 		finish( 'visitors load nothing from the kit' );
 	case 'highest':
 		$tmp = sys_get_temp_dir() . '/flux-family-test-core-' . getmypid() . '.php';
-		file_put_contents( $tmp, str_replace( "'1.0.0'", "'9.9.9'", file_get_contents( $root . '/core.php' ) ) );
+		// Bump whatever version core.php currently declares, so this stays correct across kit version bumps.
+		file_put_contents( $tmp, preg_replace( "/const VERSION = '[^']*';/", "const VERSION = '9.9.9';", file_get_contents( $root . '/core.php' ) ) );
 		flux_family_offer( '1.0.0', $root . '/core.php' );
 		flux_family_offer( '9.9.9', $tmp );
 		flux_family_offer( '1.0.5', $root . '/core.php' );
