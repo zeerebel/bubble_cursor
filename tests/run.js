@@ -567,6 +567,158 @@ async function main() {
     await t.__ctx.close();
   }
 
+  console.log('\n[18] second-opinion audit regressions (1.3.2)');
+  {
+    const hide = { settings: { hideNativeCursor: true } };
+    const hidden = (p) => p.evaluate(() => document.documentElement.classList.contains('bc-hide-native'));
+    const shown = (p) => p.evaluate(() => { const d = document.querySelector('.bc-dot'), r = document.querySelector('.bc-ring'); return !!((d && d.hasAttribute('data-bc-visible')) || (r && r.hasAttribute('data-bc-visible'))); });
+    const lose = 'window.__glfault=1;';
+
+    // BC-01: a host script (PJAX/AJAX page swap) removes the follower: it is put back, the native cursor is never hidden for nothing.
+    {
+      const p = await open(browser, hide);
+      await moveAround(p, 300, 300); await sleep(400);
+      await p.evaluate(() => { document.querySelectorAll('.bc-dot, .bc-ring').forEach((e) => e.remove()); });
+      await sleep(50);
+      await moveAround(p, 340, 340); await sleep(500);
+      const c = await counts(p);
+      check('BC-01 removed follower is re-attached on the next move (one dot, one ring)', c.dot === 1 && c.ring === 1, c);
+      check('BC-01 follower is visible again', await shown(p));
+      check('BC-01 native cursor hidden only while the follower is in the page', !(await hidden(p)) || (await p.evaluate(() => { const d = document.querySelector('.bc-dot'); return !!(d && d.isConnected); })));
+      await p.__ctx.close();
+    }
+
+    // BC-02: back/forward cache restore starts hidden until the mouse moves.
+    {
+      const p = await open(browser, hide);
+      await moveAround(p, 300, 300); await sleep(400);
+      check('BC-02 visible and native hidden before leaving', (await shown(p)) && (await hidden(p)));
+      await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+      await p.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+      await sleep(400);
+      check('BC-02 after a restore the native cursor is back until the mouse moves', !(await hidden(p)) && !(await shown(p)));
+      await moveAround(p, 400, 400); await sleep(400);
+      check('BC-02 first move shows the cursor again', (await shown(p)) && (await hidden(p)));
+      await p.__ctx.close();
+    }
+
+    // BC-03: native zones (iframes, the WP admin bar, data-no-custom-cursor) keep the native cursor.
+    {
+      const p = await open(browser, hide);
+      await p.evaluate(() => {
+        const add = (html) => { const d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d.firstChild); };
+        add('<div id="wpadminbar" style="position:absolute;left:100px;top:500px;width:200px;height:60px;background:#222;z-index:99999">bar</div>');
+        add('<div id="nocur" data-no-custom-cursor="true" style="position:absolute;left:400px;top:500px;width:200px;height:60px;background:#222">zone</div>');
+        add('<iframe id="fr" srcdoc="<body>x</body>" style="position:absolute;left:700px;top:500px;width:200px;height:100px;border:0;background:#888"></iframe>');
+      });
+      await moveAround(p, 300, 300); await sleep(400);
+      check('BC-03 custom cursor shows on the page', (await shown(p)) && (await hidden(p)));
+      for (const [name, x, y] of [['admin bar', 150, 520], ['data-no-custom-cursor zone', 450, 520], ['iframe', 750, 540]]) {
+        await moveAround(p, x, y); await sleep(400);
+        check('BC-03 ' + name + ': native cursor, follower stepped aside', !(await hidden(p)) && !(await shown(p)), { hidden: await hidden(p), shown: await shown(p) });
+        await moveAround(p, 300, 300); await sleep(400);
+        check('BC-03 ' + name + ': custom cursor returns after leaving', (await shown(p)) && (await hidden(p)));
+      }
+      await p.__ctx.close();
+    }
+
+    // BC-04: touch (compatibility mouse events on a hybrid) does not park the follower on the tap.
+    {
+      const p = await open(browser, {});
+      await p.evaluate(() => {
+        document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, clientX: 600, clientY: 400 }));
+        window.dispatchEvent(new MouseEvent('mousemove', { clientX: 600, clientY: 400, bubbles: true }));
+      });
+      await sleep(300);
+      check('BC-04 compatibility mouse event right after a touch does not show the cursor', !(await shown(p)));
+      await sleep(1100);
+      await moveAround(p, 300, 300); await sleep(400);
+      check('BC-04 a real mouse move afterwards does', await shown(p));
+      await p.__ctx.close();
+    }
+
+    // BC-05: moving onto a target that opts out of the hover word clears the old word.
+    {
+      const p = await open(browser, {});
+      await p.evaluate(() => {
+        const mk = (id, left, attr) => { const d = document.createElement('div'); d.id = id; d.setAttribute('data-bubble-cursor-text', attr); d.style.cssText = 'position:absolute;left:' + left + 'px;top:500px;width:150px;height:100px;background:#555'; document.body.appendChild(d); };
+        mk('t1', 100, 'Explore'); mk('t2', 250, '');
+      });
+      await moveAround(p, 160, 540); await sleep(400);
+      check('BC-05 first target shows its word', (await p.textContent('.bc-ring__label')) === 'Explore');
+      await moveAround(p, 330, 540); await sleep(400);
+      check('BC-05 the next target (empty word) clears it', (await p.textContent('.bc-ring__label')) === '' && !(await p.getAttribute('.bc-ring', 'data-bc-state')), await p.textContent('.bc-ring__label'));
+      await p.__ctx.close();
+    }
+
+    // BC-06: with the native cursor hidden, the follower keeps an edge that shows on any background.
+    {
+      const p = await open(browser, hide);
+      await moveAround(p, 300, 300); await sleep(400);
+      const sh = await p.evaluate(() => ({ dot: getComputedStyle(document.querySelector('.bc-dot')).boxShadow, ring: getComputedStyle(document.querySelector('.bc-ring')).boxShadow }));
+      check('BC-06 dot and ring have an outline while the native cursor is hidden', sh.dot !== 'none' && sh.ring !== 'none', sh);
+      const q = await open(browser, {});
+      await moveAround(q, 300, 300); await sleep(400);
+      const sh2 = await q.evaluate(() => ({ dot: getComputedStyle(document.querySelector('.bc-dot')).boxShadow, ring: getComputedStyle(document.querySelector('.bc-ring')).boxShadow }));
+      check('BC-06 and none when the native cursor stays', sh2.dot === 'none' && sh2.ring === 'none', sh2);
+      await p.__ctx.close(); await q.__ctx.close();
+    }
+
+    // BC-07: Bricks builder URL is an editor surface.
+    {
+      const p = await open(browser, {});
+      await p.goto('http://127.0.0.1:' + PORT + '/page?o=' + encodeURIComponent('{}') + '&bricks=run');
+      await sleep(300);
+      check('BC-07 ?bricks=run mounts nothing', JSON.stringify(await counts(p)) === '{"dot":0,"ring":0,"canvas":0}', await counts(p));
+      await p.__ctx.close();
+    }
+
+    // BC-09: a fullscreen element sits above the follower: the native cursor must be there.
+    {
+      const p = await open(browser, hide);
+      await moveAround(p, 300, 300); await sleep(400);
+      await p.evaluate(() => { Object.defineProperty(document, 'fullscreenElement', { configurable: true, get() { return document.body; } }); document.dispatchEvent(new Event('fullscreenchange')); });
+      await moveAround(p, 340, 340); await sleep(400);
+      check('BC-09 in fullscreen: native cursor back, follower hidden', !(await hidden(p)) && !(await shown(p)), { hidden: await hidden(p), shown: await shown(p) });
+      await p.evaluate(() => { delete document.fullscreenElement; document.dispatchEvent(new Event('fullscreenchange')); });
+      await moveAround(p, 380, 380); await sleep(400);
+      check('BC-09 after leaving fullscreen the cursor returns', (await shown(p)) && (await hidden(p)));
+      await p.__ctx.close();
+    }
+
+    // BC-10: a shader that does not compile ends the smoke cleanly; dot and ring keep working.
+    {
+      const pre = "[window.WebGLRenderingContext,window.WebGL2RenderingContext].forEach(function(C){if(!C)return;var o=C.prototype.shaderSource;C.prototype.shaderSource=function(s){return o.call(this,s,'INVALID_SHADER');};});";
+      const p = await open(browser, { pre });
+      await moveAround(p, 300, 300); await sleep(500);
+      const r = await p.evaluate(() => ({ run: window.BubbleCursorFluid.isRunning(), canvas: document.querySelectorAll('.bc-fluid-canvas').length, ring: document.querySelectorAll('.bc-ring').length }));
+      check('BC-10 failed shaders: smoke not running, canvas removed', !r.run && r.canvas === 0, r);
+      check('BC-10 dot and ring unaffected', r.ring === 1 && (await shown(p)));
+      await p.__ctx.close();
+    }
+
+    // BC-11: a simulation framebuffer that is incomplete ends the smoke cleanly.
+    {
+      const pre = "[window.WebGLRenderingContext,window.WebGL2RenderingContext].forEach(function(C){if(!C)return;var t=C.prototype.texImage2D;C.prototype.texImage2D=function(){if(arguments.length===9)this.__w=arguments[3];return t.apply(this,arguments);};var c=C.prototype.checkFramebufferStatus;C.prototype.checkFramebufferStatus=function(){if(this.__w>4)return this.FRAMEBUFFER_INCOMPLETE_ATTACHMENT;return c.apply(this,arguments);};});";
+      const p = await open(browser, { pre });
+      await moveAround(p, 300, 300); await sleep(500);
+      const r = await p.evaluate(() => ({ run: window.BubbleCursorFluid.isRunning(), canvas: document.querySelectorAll('.bc-fluid-canvas').length, ring: document.querySelectorAll('.bc-ring').length }));
+      check('BC-11 incomplete framebuffers: smoke not running, canvas removed', !r.run && r.canvas === 0, r);
+      check('BC-11 no uncaught error, dot and ring unaffected', p.errs.length === 0 && r.ring === 1, p.errs);
+      await p.__ctx.close();
+    }
+
+    // BC-12: a context acquired but unusable (no renderable float format) is released, not left for the garbage collector.
+    {
+      const pre = "window.__lose=0;[window.WebGLRenderingContext,window.WebGL2RenderingContext].forEach(function(C){if(!C)return;var g=C.prototype.getExtension;C.prototype.getExtension=function(n){var e=g.apply(this,arguments);if(n==='WEBGL_lose_context'&&e&&!e.__w){var l=e.loseContext;e.loseContext=function(){window.__lose++;return l.apply(this,arguments);};e.__w=1;}return e;};C.prototype.checkFramebufferStatus=function(){return this.FRAMEBUFFER_UNSUPPORTED;};});";
+      const p = await open(browser, { pre });
+      await sleep(300);
+      const r = await p.evaluate(() => ({ lose: window.__lose, run: window.BubbleCursorFluid.isRunning(), canvas: document.querySelectorAll('.bc-fluid-canvas').length }));
+      check('BC-12 unusable context is released explicitly', r.lose >= 1 && !r.run && r.canvas === 0, r);
+      await p.__ctx.close();
+    }
+  }
+
   await browser.close();
   srv.close();
   console.log('\nBrowser tests: ' + passed + ' passed, ' + failed + ' failed (Chromium only)');

@@ -3,7 +3,7 @@
  * Plugin Name:       Bubble Cursor — Smokey Fluid Cursor
  * Plugin URI:        https://github.com/zeerebel/bubble_cursor
  * Description:       Adds a colourful WebGL "smoke" fluid trail plus a dot + ring custom cursor with a "View" hover bubble — a replica of the TreeThemes "Deep" theme cursor. Works on any theme (Elementor or not). No coding required.
- * Version:           1.3.1
+ * Version:           1.3.2
  * Requires at least: 5.6
  * Requires PHP:      7.2
  * Author:            zeerebel
@@ -23,10 +23,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 // A second copy of the plugin (e.g. a re-uploaded zip in another folder) must
 // not redeclare anything: bail out quietly if one is already loaded.
 if ( defined( 'BUBBLE_CURSOR_VERSION' ) ) {
+	if ( function_exists( 'is_admin' ) && is_admin() && function_exists( 'add_action' ) ) {
+		add_action(
+			'admin_notices',
+			function () {
+				echo '<div class="notice notice-warning"><p>Bubble Cursor is installed twice. Deactivate the extra copy (Plugins list); the first one loaded is in use. Deactivating is enough &#8212; deleting it would also run its uninstall cleanup and reset this plugin\'s settings.</p></div>';
+			}
+		);
+	}
 	return;
 }
 
-define( 'BUBBLE_CURSOR_VERSION', '1.3.1' );
+define( 'BUBBLE_CURSOR_VERSION', '1.3.2' );
 define( 'BUBBLE_CURSOR_FILE', __FILE__ );
 define( 'BUBBLE_CURSOR_URL', plugin_dir_url( __FILE__ ) );
 define( 'BUBBLE_CURSOR_PATH', plugin_dir_path( __FILE__ ) );
@@ -206,6 +214,9 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 			if ( is_admin() ) {
 				return false;
 			}
+			if ( ( function_exists( 'is_embed' ) && is_embed() ) || ( function_exists( 'is_feed' ) && is_feed() ) ) {
+				return false;
+			}
 			if ( self::is_builder_request() ) {
 				return false;
 			}
@@ -235,7 +246,7 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 				return true;
 			}
 			// phpcs:disable WordPress.Security.NonceVerification.Recommended
-			foreach ( array( 'vc_editable', 'elementor-preview', 'et_fb', 'fl_builder', 'ct_builder', 'brizy-edit', 'brizy-edit-iframe' ) as $arg ) {
+			foreach ( array( 'vc_editable', 'elementor-preview', 'et_fb', 'fl_builder', 'ct_builder', 'bricks', 'brizy-edit', 'brizy-edit-iframe' ) as $arg ) {
 				if ( isset( $_GET[ $arg ] ) ) {
 					return true;
 				}

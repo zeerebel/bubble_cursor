@@ -25,7 +25,11 @@
   'use strict';
 
   var DEFAULT_HOVER_SELECTOR = 'a[href], button:not(:disabled), input[type="submit"], input[type="button"], .elementor-button, [data-bubble-cursor-hover]';
-  var EDITOR_QUERY = /[?&](vc_editable|vc_action|elementor-preview|et_fb|fl_builder|ct_builder|brizy-edit|brizy-edit-iframe|customize_changeset_uuid|customize_messenger_channel)(=|&|$)/;
+  var EDITOR_QUERY = /[?&](vc_editable|vc_action|elementor-preview|et_fb|fl_builder|ct_builder|bricks|brizy-edit|brizy-edit-iframe|customize_changeset_uuid|customize_messenger_channel)(=|&|$)/;
+
+  // Places where the browser's own cursor is the right one: embedded documents (the pointer is theirs once
+  // it is inside), the WordPress admin bar, and anything the site marks data-no-custom-cursor="true".
+  var NATIVE_ZONE = 'iframe, #wpadminbar, [data-no-custom-cursor="true"]';
 
   var OTHER_CURSOR_FLAGS = ['__fluxJellyActive', '__superCursorActive', '__sdcpJellyActive', '__sdcpDualActive'];
   var warnedOther = false;
@@ -109,7 +113,7 @@
     try {
       init();
     } catch (err) {
-      // Never let a cursor problem take the page down — fail silently.
+      // Never let a cursor problem take the page down: log one warning and carry on without it.
       warn('init skipped:', err);
     }
   });
@@ -211,8 +215,10 @@
         canvas.style.opacity = settings.smokeOpacity;
         if (settings.smokeBlend) canvas.style.mixBlendMode = settings.smokeBlend;
         document.body.appendChild(canvas);
-        if (!window.BubbleCursorFluid.start(canvas, settings.fluid)) {
-          // No WebGL: do not leave an empty full-viewport canvas behind.
+        var started = null;
+        try { started = window.BubbleCursorFluid.start(canvas, settings.fluid); } catch (err) { warn('smoke skipped:', err); }
+        if (!started) {
+          // No WebGL (or it failed): do not leave an empty full-viewport canvas behind.
           if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
           canvas = null;
         }
@@ -273,6 +279,17 @@
       var down = false;
       var stopped = false;
       var observer = null;
+      var inNative = false;  // pointer is over a native-cursor zone (iframe, admin bar, opt-out)
+      var lastTouch = 0;     // time of the last touch pointer event (ignore the mouse events it replays)
+
+      function attached(el) { return !!(el && document.documentElement.contains(el)); }
+      function followerAttached() { return attached(dot) || attached(ring); }
+      function fullscreenOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      // A page script (PJAX / AJAX page swap) can wipe the body: put the elements back.
+      function reattach() {
+        if (!document.body) return;
+        [dot, ring, canvas].forEach(function (el) { if (el && !attached(el)) document.body.appendChild(el); });
+      }
 
       function toggleClass(name, on) {
         if (root.classList.contains(name) !== on) root.classList.toggle(name, on);
@@ -289,7 +306,7 @@
         toggleClass('bc-down', down);
         // Hide the native pointer only while something is actually drawn in
         // its place: a follower exists, motion is allowed and it has appeared.
-        toggleClass('bc-hide-native', settings.hideNativeCursor && followerOn && visible);
+        toggleClass('bc-hide-native', settings.hideNativeCursor && followerOn && visible && followerAttached());
       }
 
       function observeMarkers() {
@@ -372,6 +389,8 @@
 
       function onMove(e) {
         if (!followerOn) return;
+        if (inNative || fullscreenOn() || Date.now() - lastTouch < 1000) return;
+        if ((dot && !attached(dot)) || (ring && !attached(ring))) reattach();
         mouseX = e.clientX;
         mouseY = e.clientY;
         if (!visible) {
@@ -394,6 +413,18 @@
         window.addEventListener('mouseout', function (e) {
           if (followerOn && !e.relatedTarget && !e.toElement) setVisible(false);
         });
+        // Touch on a hybrid device: the mouse events a tap replays must not park the follower there.
+        var onTouch = function (e) {
+          if (e.pointerType !== 'touch') return;
+          lastTouch = Date.now();
+          if (followerOn && visible) { setVisible(false); setHover(null); }
+        };
+        window.addEventListener('pointerdown', onTouch, { passive: true, capture: true });
+        window.addEventListener('pointermove', onTouch, { passive: true, capture: true });
+        // A fullscreen element sits above the follower: leave the native cursor to it.
+        var onFullscreen = function () { if (fullscreenOn() && followerOn) { setVisible(false); setHover(null); } };
+        document.addEventListener('fullscreenchange', onFullscreen);
+        document.addEventListener('webkitfullscreenchange', onFullscreen);
         document.addEventListener('mousedown', function () { if (followerOn) { down = true; syncMarkers(); } });
         document.addEventListener('mouseup', function () { if (followerOn) { down = false; syncMarkers(); } });
       }
@@ -426,6 +457,14 @@
             var target = e.target;
             if (!target || !target.closest) return;
 
+            // Native zones: the follower steps aside and the browser's cursor shows.
+            inNative = !!target.closest(NATIVE_ZONE);
+            if (inNative) {
+              if (visible) setVisible(false);
+              if (hoverState !== null) setHover(null);
+              return;
+            }
+
             var isHover = !!target.closest(settings.hoverSelector);
             var word = settings.hoverText ? hoverWord(target, isHover) : '';
 
@@ -433,6 +472,9 @@
               setHover('text', word);
             } else if (isHover) {
               setHover('hover');
+            } else if (hoverState !== null) {
+              // e.g. moving onto a target that opts out of the word (an empty data-bubble-cursor-text)
+              setHover(null);
             }
           } catch (err) { /* a hover glitch must never throw */ }
         });
@@ -478,6 +520,11 @@
 
       /* ---- Page lifecycle (unload + bfcache) ------------------------ */
       window.addEventListener('pagehide', function () {
+        // Forget what the pointer was doing: a restore must start hidden until the mouse moves.
+        setVisible(false);
+        setHover(null);
+        down = false;
+        inNative = false;
         stopped = true;
         if (rafId) window.cancelAnimationFrame(rafId);
         rafId = null;

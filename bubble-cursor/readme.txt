@@ -4,7 +4,7 @@ Tags: cursor, custom cursor, fluid, webgl, smoke, mouse, elementor
 Requires at least: 5.6
 Tested up to: 6.8
 Requires PHP: 7.2
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -93,6 +93,17 @@ visible, never for reduced-motion visitors, and the option is ignored if both
 the dot and the ring are off.
 
 == Changelog ==
+
+= 1.3.2 =
+* If a page script removes the cursor elements (a page-swap or AJAX navigation wipes the body), they are put back on the next mouse move; the native cursor is never kept hidden for a cursor that is no longer in the page.
+* Over an iframe, the WordPress admin bar, or anything marked data-no-custom-cursor="true", the browser's own cursor shows and the follower steps aside. In fullscreen the native cursor is left alone.
+* After the browser restores a page from its back/forward cache the cursor starts hidden until the mouse moves, instead of showing at a stale spot.
+* On a touch-screen laptop a tap no longer leaves the cursor parked at the tapped spot.
+* Moving onto a target that has an empty `data-bubble-cursor-text` now clears the previous hover word.
+* With "Hide native cursor" on, the dot and ring get a faint dark edge so a white cursor still shows on a white page.
+* Smoke trail: a shader that does not compile, or a framebuffer the GPU cannot complete, now switches the smoke off cleanly (dot and ring keep working). A context that cannot be used is released.
+* Bricks builder URLs, embeds and feeds are skipped.
+* The "installed twice" notice says Deactivate (deleting a copy runs its uninstall and resets the settings).
 
 = 1.3.1 =
 * Fix: the "View" hover word is now real. New "Hover word" switch and "Default hover label" setting (default "View", blank = no word); links and buttons without their own `data-bubble-cursor-text` show it. `data-bubble-cursor-no-text` (or an empty `data-bubble-cursor-text`) opts an element out. Older saved settings are carried over.

@@ -72,11 +72,19 @@
     this.colorUpdateTimer = 0;
     this.lastUpdate = now();
 
-    this._initShaders();
-    this._initBlit();
-    this.resize();
-    this.initFramebuffers();
-    this._bindEvents();
+    try {
+      this._initShaders();
+      this._initBlit();
+      this.resize();
+      this.initFramebuffers();
+      this._bindEvents();
+    } catch (err) {
+      // A shader that does not compile, a framebuffer the GPU cannot complete: give everything back and
+      // report "unsupported" so the caller removes the canvas. The dot and ring are unaffected.
+      if (window.console && console.warn) { console.warn('[BubbleCursor] smoke trail unavailable:', err); }
+      this.unsupported = true;
+      this.destroy();
+    }
   }
 
   /* ----------------------------------------------------------------- *
@@ -118,7 +126,12 @@
       formatR = formatRGBA;
     }
 
-    if (!formatRGBA) return null;
+    if (!formatRGBA) {
+      // A context we cannot use: release it now instead of leaving it to the garbage collector.
+      var lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) { try { lose.loseContext(); } catch (e) { /* ignore */ } }
+      return null;
+    }
 
     return {
       gl: gl,
@@ -155,6 +168,10 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
     var status = gl.checkFramebufferStatus(gl.FRAMEBUFFER);
+    // The probe objects are not needed afterwards.
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.deleteFramebuffer(fbo);
+    gl.deleteTexture(texture);
     return status === gl.FRAMEBUFFER_COMPLETE;
   }
 
@@ -169,6 +186,7 @@
     if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
       // eslint-disable-next-line no-console
       console.warn('[BubbleCursor] shader compile error:', gl.getShaderInfoLog(shader));
+      throw new Error('shader did not compile');
     }
     return shader;
   }
@@ -188,6 +206,7 @@
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       // eslint-disable-next-line no-console
       console.warn('[BubbleCursor] program link error:', gl.getProgramInfoLog(program));
+      throw new Error('program did not link');
     }
     return program;
   }
@@ -588,6 +607,12 @@
     var fbo = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
+      // The 4x4 probe passed but this size/format does not: stop here, never run on an incomplete target.
+      gl.deleteFramebuffer(fbo);
+      gl.deleteTexture(texture);
+      throw new Error('framebuffer incomplete (' + w + 'x' + h + ')');
+    }
     gl.viewport(0, 0, w, h);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -1033,7 +1058,14 @@
       if (self._resizeTimer) { window.clearTimeout(self._resizeTimer); }
       self._resizeTimer = window.setTimeout(function () {
         self._resizeTimer = null;
-        if (self.running && self.resize()) self.initFramebuffers();
+        try {
+          if (self.running && self.resize()) self.initFramebuffers();
+        } catch (err) {
+          // Could not rebuild at the new size: stop and clear rather than keep drawing into nothing.
+          if (window.console && console.warn) { console.warn('[BubbleCursor] fluid stopped after a resize error:', err); }
+          self.stop();
+          self._sleep();
+        }
       }, 200);
     });
 

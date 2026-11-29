@@ -48,6 +48,8 @@ function do_action( $h ) { $GLOBALS['s']['did'][] = $h; }
 function is_admin() { return $GLOBALS['s']['admin']; }
 function is_front_page() { return $GLOBALS['s']['front']; }
 function is_customize_preview() { return $GLOBALS['s']['customize']; }
+function is_embed() { return !empty( $GLOBALS['s']['embed'] ); }
+function is_feed() { return !empty( $GLOBALS['s']['feed'] ); }
 function vc_is_page_editable() { return $GLOBALS['s']['vc_editable']; }
 function vc_is_inline() { return $GLOBALS['s']['vc_inline']; }
 function get_option( $k, $d = false ) { return array_key_exists( $k, $GLOBALS['s']['options'] ) ? $GLOBALS['s']['options'][ $k ] : $d; }
@@ -102,10 +104,11 @@ try {
 	$ok = false;
 }
 t_check( 'including bubble-cursor.php twice completes', $ok );
-t_check( 'version constant is 1.3.1', BUBBLE_CURSOR_VERSION === '1.3.1', BUBBLE_CURSOR_VERSION );
+t_check( 'version constant is 1.3.2', BUBBLE_CURSOR_VERSION === '1.3.2', BUBBLE_CURSOR_VERSION );
 t_check( 'hooks registered once (not twice)', count( $GLOBALS['s']['actions']['wp_enqueue_scripts'] ) === 1 && count( $GLOBALS['s']['activation'] ) === 1 );
 t_check( 'class and activation function exist', class_exists( 'Bubble_Cursor', false ) && function_exists( 'bubble_cursor_activate' ) );
-t_check( 'plugin header says 1.3.1', 1 === preg_match( '/^\s*\* Version:\s+1\.3\.1$/m', file_get_contents( $plugin ) ) );
+t_check( 'plugin header says 1.3.2', 1 === preg_match( '/^\s*\* Version:\s+1\.3\.2$/m', file_get_contents( $plugin ) ) );
+t_check( 'duplicate-copy notice says Deactivate, not Delete (deleting runs uninstall and resets settings)', false !== strpos( file_get_contents( $plugin ), 'Deactivate the extra copy' ) && false === strpos( file_get_contents( $plugin ), 'Delete the extra copy' ) );
 
 $bc = Bubble_Cursor::instance();
 $should = new ReflectionMethod( 'Bubble_Cursor', 'should_load' );
@@ -124,11 +127,17 @@ $GLOBALS['s']['admin'] = false;
 $GLOBALS['s']['customize'] = true;
 t_check( 'Customizer preview -> no', false === $load() );
 $GLOBALS['s']['customize'] = false;
-foreach ( array( 'vc_editable', 'elementor-preview', 'et_fb', 'fl_builder', 'ct_builder', 'brizy-edit', 'brizy-edit-iframe' ) as $arg ) {
+foreach ( array( 'vc_editable', 'elementor-preview', 'et_fb', 'fl_builder', 'ct_builder', 'bricks', 'brizy-edit', 'brizy-edit-iframe' ) as $arg ) {
 	$_GET = array( $arg => '1' );
 	t_check( "?$arg -> no", false === $load() );
 }
 $_GET = array();
+$GLOBALS['s']['embed'] = true;
+t_check( 'is_embed() -> no', false === $load() );
+$GLOBALS['s']['embed'] = false;
+$GLOBALS['s']['feed'] = true;
+t_check( 'is_feed() -> no', false === $load() );
+$GLOBALS['s']['feed'] = false;
 $GLOBALS['s']['vc_editable'] = true;
 t_check( 'vc_is_page_editable() -> no', false === $load() );
 $GLOBALS['s']['vc_editable'] = false;
@@ -146,7 +155,7 @@ $GLOBALS['s']['options'][ BUBBLE_CURSOR_OPTION ] = array( 'ring_color' => '#ff00
 $bc->enqueue_assets();
 $e = $GLOBALS['s']['enqueued'];
 t_check( 'style + both scripts enqueued', isset( $e['style:bubble-cursor'], $e['bubble-cursor'], $e['bubble-cursor-fluid'] ) && count( $e ) === 3, array_keys( $e ) );
-t_check( 'asset ver = version + filemtime', 1 === preg_match( '/^1\.3\.1-\d+$/', (string) $e['bubble-cursor-fluid']['ver'] ), $e['bubble-cursor-fluid']['ver'] );
+t_check( 'asset ver = version + filemtime', 1 === preg_match( '/^1\.3\.2-\d+$/', (string) $e['bubble-cursor-fluid']['ver'] ), $e['bubble-cursor-fluid']['ver'] );
 t_check( 'both scripts in footer', true === $e['bubble-cursor']['foot'] && true === $e['bubble-cursor-fluid']['foot'] );
 t_check( 'inline global kept for backwards compat', 0 === strpos( $GLOBALS['s']['inline']['bubble-cursor-fluid'][0], 'window.BubbleCursorSettings = {' ) );
 $_GET = array( 'vc_editable' => 'true' );

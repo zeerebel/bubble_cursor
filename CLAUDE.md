@@ -2,7 +2,7 @@
 
 This file is read automatically by Claude Code at the start of a session. Read it fully, then `HANDOFF.md` / `CROSS-BROWSER-AUDIT.md` if they exist in this repo.
 
-- **Repo:** `zeerebel/bubble_cursor`  **Version:** 1.3.1  **Open draft PR:** zeerebel/bubble_cursor#7 (branch `claude/vigilant-cannon-o5rz3s`; nothing merged to `main` yet)
+- **Repo:** `zeerebel/bubble_cursor`  **Version:** 1.3.2  **Open draft PR:** zeerebel/bubble_cursor#7 (branch `claude/flux-family-onboarding-0qnjku`; nothing merged to `main` yet)
 
 ## What this is
 
@@ -15,7 +15,7 @@ A custom cursor: a dot and ring follower plus an optional WebGL fluid/smoke trai
 
 ## How to test
 
-- `./tests/run.sh` (php -l, PHP harness, node --check, Chromium suite; 98 PHP + 160 browser checks + the kit test (9 scenarios)). See `tests/README.md`.
+- `./tests/run.sh` (php -l, PHP harness, node --check, Chromium suite; 102 PHP + 187 browser checks + the kit test (9 scenarios)). See `tests/README.md`.
 
 ## Debugging
 
@@ -28,6 +28,10 @@ Since 1.3.0 the plugin carries the shared family kit: `bubble-cursor/includes/fl
 ## Current state (as of Nov 2026)
 
 Audit (12 findings) fixed in 1.2.0: visible state no longer lives only in `<html>` classes, settings via `data-bc-settings`, optimizer opt-outs, native cursor hidden only after the follower exists, bfcache restore, builder guards, once-only guard, touch-laptop support (dormant until a real mouse moves), idle smoke loop sleeps, WebGL context recovery, cache purge on save, multisite uninstall. `CROSS-BROWSER-AUDIT.md` has the findings and a 'Resolved in 1.2.0' section.
+
+## 1.3.2 (what changed)
+
+Second-opinion audit, each item reproduced first (`tests/run.js` section [18], PHP harness): follower re-attached if a script removes it (`reattach()`), native-cursor zones (`NATIVE_ZONE`: iframe, `#wpadminbar`, `data-no-custom-cursor="true"`), fullscreen and touch guards, pagehide resets visibility, empty-word target clears the hover word, faint edge on the follower while `bc-hide-native`, fluid engine aborts cleanly on a shader/link/framebuffer failure and releases an unusable context, Bricks/embed/feed skipped, duplicate notice says Deactivate. Not changed: native cursor stays hidden over text inputs and selects by design (the site chose to hide it); the default colours are still white (native cursor stays by default).
 
 ## 1.3.1 (what changed)
 
@@ -58,7 +62,7 @@ This repo is one member of the **Flux family** of WordPress plugins by the same 
 | Flux Smooth Scroll | [`zeerebel/fluxsmoothscroll`](https://github.com/zeerebel/fluxsmoothscroll) (rename the repo to `flux-smooth-scroll`) | scroll | 1.3.1 | Weighted smooth scrolling (Lenis) |
 | Flux Scroll Progress | [`zeerebel/fluxscrollprogress`](https://github.com/zeerebel/fluxscrollprogress) (rename the repo to `flux-scroll-progress`) | scroll | 1.4.1 | Slim reading-progress bar |
 | Flux Jelly Cursor | [`zeerebel/fluxjellycursor`](https://github.com/zeerebel/fluxjellycursor) (rename the repo to `flux-jelly-cursor`) | cursor | 1.4.1 | Elastic jelly blob cursor |
-| **Flux Bubble Cursor (you)** | [`zeerebel/bubble_cursor`](https://github.com/zeerebel/bubble_cursor) (rename the repo to `flux-bubble-cursor`) | cursor | 1.3.1 | Dot, ring and smoke-trail cursor |
+| **Flux Bubble Cursor (you)** | [`zeerebel/bubble_cursor`](https://github.com/zeerebel/bubble_cursor) (rename the repo to `flux-bubble-cursor`) | cursor | 1.3.2 | Dot, ring and smoke-trail cursor |
 | Super Duper Cursor | [`zeerebel/super-duper-cursor`](https://github.com/zeerebel/super-duper-cursor) | cursor | 3.2.0 | Dual-layer cursor that reacts to what you hover (WordPress.org edition, no shared kit) |
 | Super Duper Cursor Pro | [`zeerebel/super-duper-cursor-pro`](https://github.com/zeerebel/super-duper-cursor-pro) | cursor | 4.3.1 | Dual and jelly cursor engines in one plugin |
 | Flux Core | [`zeerebel/flux-core`](https://github.com/zeerebel/flux-core) | ui | 1.0.0 | Shared engine: scheduler, scroll bus, registry, animation adapter |

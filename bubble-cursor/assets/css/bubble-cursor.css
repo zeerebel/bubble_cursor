@@ -10,7 +10,7 @@
  * them if they are wiped); the one rule that still uses one is hide-native.
  */
 
-/* Full-viewport smoke canvas, painted under all page content. */
+/* Full-viewport smoke canvas. It sits above page content (high z-index) and takes no pointer events. */
 .bc-fluid-canvas {
   position: fixed;
   inset: 0; /* not 100vw/100vh: those include the scrollbar / mobile URL bar */
@@ -49,6 +49,13 @@
   opacity: 0;
   transition: opacity 0.25s ease;
   will-change: transform;
+}
+
+/* With the native cursor hidden, the follower is the only pointer: give it a faint edge so a white dot or
+ * ring still shows on a white page. Invisible on dark backgrounds, absent while the native cursor stays. */
+html.bc-hide-native .bc-dot,
+html.bc-hide-native .bc-ring {
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
 }
 
 /* Small, tight-tracking dot. */
