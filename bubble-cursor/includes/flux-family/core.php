@@ -18,7 +18,7 @@ if ( ! class_exists( 'Flux_Family_Core', false ) ) {
 
 	final class Flux_Family_Core {
 
-		const VERSION = '1.0.1';
+		const VERSION = '1.0.2';
 
 		/** Author's defaults. Paste the Stripe Payment Link below (or define the constant in wp-config.php). */
 		const DEFAULT_STRIPE_URL = '';
@@ -71,6 +71,7 @@ if ( ! class_exists( 'Flux_Family_Core', false ) ) {
 				'flux-pin'               => array( 'Flux Pin', 'Pinned scroll scenes and horizontal-scroll galleries.' ),
 				'flux-magnetic'          => array( 'Flux Magnetic', 'Magnetic hover: elements ease toward the pointer.' ),
 				'flux-distort'           => array( 'Flux Distort', 'WebGL hover distortion for images.' ),
+				'flux-player'            => array( 'Flux Player', 'Playlist music player that keeps playing between pages.' ),
 			);
 			return apply_filters( 'flux_family_catalogue', $known );
 		}

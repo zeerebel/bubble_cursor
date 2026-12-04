@@ -33,6 +33,7 @@ is the live one. Versions change often: the **Flux** dashboard on a site lists w
 | `flux-pin` | `zeerebel/flux-pin` | scroll | Pinned scroll scenes and horizontal-scroll galleries (needs `flux-core`) |
 | `flux-magnetic` | `zeerebel/flux-magnetic` | ui | Magnetic hover for buttons and cards (needs `flux-core`; draws no cursor, so not in group `cursor`) |
 | `flux-distort` | `zeerebel/flux-distort` | visual | WebGL hover distortion for images (needs `flux-core`) |
+| `flux-player` | `zeerebel/honest_mp3_player` (rename to `flux-player`) | ui | Playlist music player that keeps playing between pages (standalone; draws no cursor) |
 
 Not in the family: `TM-Pointer` (someone else's CodeCanyon plugin), the archived
 `super-cursor-hybrid`, `super-duper-cursor-v2.0.4a` (GSAP edition, superseded, archive

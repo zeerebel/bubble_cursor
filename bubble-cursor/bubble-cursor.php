@@ -43,7 +43,7 @@ define( 'BUBBLE_CURSOR_OPTION', 'bubble_cursor_options' );
 // Flux Family Kit (admin-only; registering is just an array write on the front end).
 // Do not edit includes/flux-family/: change the kit in the family hub and sync it.
 require_once __DIR__ . '/includes/flux-family/loader.php';
-flux_family_offer( '1.0.1', __DIR__ . '/includes/flux-family/core.php' );
+flux_family_offer( '1.0.2', __DIR__ . '/includes/flux-family/core.php' );
 flux_family_register(
 	array(
 		'slug'         => 'flux-bubble-cursor',
