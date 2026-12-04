@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Optimizer opt-outs now also carry `data-noptimize="1"` (Autoptimize's documented script attribute; confirmed in its source) so every Flux plugin sends the same set.
+
 ## v1.3.2 - Cursor safety hardening
 
 Found by a second-opinion audit; each item was reproduced first and has a test that fails on 1.3.1.

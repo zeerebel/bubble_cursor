@@ -95,7 +95,7 @@ All were audited for cross-browser and host-theme robustness in Nov 2026, then f
 
 1. **State kept only in an `<html>` class gets wiped** by theme scripts. Set markers from the plugin's own script, keep them with a `MutationObserver`, or key behaviour off the plugin's own elements/attributes.
 2. **Settings must not depend on a separate inline script** that optimizers strip or delay. Ship settings as a `data-*` attribute / JSON node, read the old global only as a fallback, and have built-in defaults.
-3. **Optimizer opt-outs** on the plugin's own `<script>`/`<style>` tags via `script_loader_tag`: `data-no-optimize="1" data-no-defer="1" data-cfasync="false" data-nowprocket data-pagespeed-no-defer data-no-minify`.
+3. **Optimizer opt-outs** on the plugin's own `<script>`/`<style>` tags via `script_loader_tag`: `data-no-optimize="1" data-no-defer="1" data-noptimize="1" data-cfasync="false" data-nowprocket data-pagespeed-no-defer data-no-minify`.
 4. **Never hide something native (cursor, page content, scroll) until the replacement is confirmed running**, and always fail safe (visible, scrollable, clickable) if JS or CSS is stripped, delayed or throws.
 5. **Skip page-builder editors and previews**: `is_customize_preview()`, `vc_editable`, `vc_action`, `elementor-preview`, `et_fb`, `fl_builder`, `bricks`, `ct_builder`, `is_embed()`, `is_feed()`. Keep the plugin's own `*_should_load` filter as the last word.
 6. **Guard against two copies** (constants, class, functions) so a second copy cannot fatal; guard the JS against double init.

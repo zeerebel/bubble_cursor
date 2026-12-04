@@ -169,7 +169,7 @@ $fluid  = $before . "\n<script src='http://example.test/fluid-cursor.js?ver=1' i
 $main   = "<script src='http://example.test/bubble-cursor.js?ver=1' id=\"bubble-cursor-js\"></script>";
 $f      = $bc->filter_script_tag( $fluid, 'bubble-cursor-fluid' );
 $m      = $bc->filter_script_tag( $main, 'bubble-cursor' );
-foreach ( array( 'data-no-optimize="1"', 'data-no-defer="1"', 'data-no-minify="1"', 'data-no-delay="1"', 'data-cfasync="false"', 'data-pagespeed-no-defer', 'data-wpfc-render="false"', 'nowprocket' ) as $attr ) {
+foreach ( array( 'data-no-optimize="1"', 'data-no-defer="1"', 'data-noptimize="1"', 'data-no-minify="1"', 'data-no-delay="1"', 'data-cfasync="false"', 'data-pagespeed-no-defer', 'data-wpfc-render="false"', 'nowprocket' ) as $attr ) {
 	t_check( "main tag has $attr", false !== strpos( $m, $attr ) );
 	t_check( "fluid tag (and its inline script) has $attr", substr_count( $f, $attr ) === 2, substr_count( $f, $attr ) );
 }

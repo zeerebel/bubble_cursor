@@ -338,6 +338,7 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 			$opt_out = array(
 				'data-no-optimize'       => '1',
 				'data-no-defer'          => '1',
+				'data-noptimize'         => '1',
 				'data-no-minify'         => '1',
 				'data-no-delay'          => '1',
 				'data-cfasync'           => 'false',
