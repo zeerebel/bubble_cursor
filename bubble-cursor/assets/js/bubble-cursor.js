@@ -280,11 +280,24 @@
       var stopped = false;
       var observer = null;
       var inNative = false;  // pointer is over a native-cursor zone (iframe, admin bar, opt-out)
+      var steppedAside = false; // the follower was hidden because of such a zone or the top layer (so it may return on its own)
       var lastTouch = 0;     // time of the last touch pointer event (ignore the mouse events it replays)
 
       function attached(el) { return !!(el && document.documentElement.contains(el)); }
       function followerAttached() { return attached(dot) || attached(ring); }
       function fullscreenOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+      function safeMatch(el, sel) { try { return el.matches(sel); } catch (err) { return false; } }
+      // A modal dialog, an open popover or a fullscreen element sits in the browser top layer, ABOVE the follower:
+      // over it the native cursor is the only one the visitor can see.
+      function inTopLayer(el) {
+        if (fullscreenOn()) return true;
+        if (!el || !el.closest) return false;
+        var dlg = el.closest('dialog[open]');
+        // Without :modal support a modal cannot be told from a plain dialog: the native cursor is the safe side.
+        if (dlg && (safeMatch(dlg, ':modal') || !safeMatch(dlg, ':not(:modal)'))) return true;
+        var pop = el.closest('[popover]');
+        return !!(pop && safeMatch(pop, ':popover-open'));
+      }
       // A page script (PJAX / AJAX page swap) can wipe the body: put the elements back.
       function reattach() {
         if (!document.body) return;
@@ -321,6 +334,7 @@
 
       function setVisible(v) {
         visible = v;
+        if (v) steppedAside = false;
         [dot, ring].forEach(function (el) {
           if (!el) return;
           if (v) el.setAttribute('data-bc-visible', '1'); else el.removeAttribute('data-bc-visible');
@@ -425,6 +439,35 @@
         var onFullscreen = function () { if (fullscreenOn() && followerOn) { setVisible(false); setHover(null); } };
         document.addEventListener('fullscreenchange', onFullscreen);
         document.addEventListener('webkitfullscreenchange', onFullscreen);
+        // The top layer changes without a pointer event (a dialog closes, a popover toggles): look at what is under
+        // the pointer again, so the follower steps aside or returns at once.
+        var resyncPending = false;
+        var resyncAtPointer = function () {
+          if (resyncPending || !followerOn) return;
+          resyncPending = true;
+          window.setTimeout(function () {
+            resyncPending = false;
+            if (!followerOn || stopped) return;
+            var t = document.elementFromPoint(mouseX, mouseY);
+            var nat = !!(t && t.closest && t.closest(NATIVE_ZONE)) || inTopLayer(t);
+            if (nat) {
+              inNative = true;
+              if (visible) { setVisible(false); steppedAside = true; }
+              if (hoverState !== null) setHover(null);
+            } else {
+              inNative = false;
+              if (steppedAside && !visible && !fullscreenOn() && Date.now() - lastTouch >= 1000) {
+                ringX = mouseX; ringY = mouseY;
+                if (ring) placeRing();
+                if (dot) dot.style.transform = 'translate3d(' + mouseX + 'px,' + mouseY + 'px,0) translate(-50%,-50%)';
+                setVisible(true);
+                wakeRing();
+              }
+            }
+          }, 0);
+        };
+        document.addEventListener('close', resyncAtPointer, true);
+        document.addEventListener('toggle', resyncAtPointer, true);
         document.addEventListener('mousedown', function () { if (followerOn) { down = true; syncMarkers(); } });
         document.addEventListener('mouseup', function () { if (followerOn) { down = false; syncMarkers(); } });
       }
@@ -458,9 +501,9 @@
             if (!target || !target.closest) return;
 
             // Native zones: the follower steps aside and the browser's cursor shows.
-            inNative = !!target.closest(NATIVE_ZONE);
+            inNative = !!target.closest(NATIVE_ZONE) || inTopLayer(target);
             if (inNative) {
-              if (visible) setVisible(false);
+              if (visible) { setVisible(false); steppedAside = true; }
               if (hoverState !== null) setHover(null);
               return;
             }

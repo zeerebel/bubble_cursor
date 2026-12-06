@@ -686,6 +686,44 @@ async function main() {
       await p.__ctx.close();
     }
 
+    // BC-13: a modal dialog or an open popover (browser top layer) sits above the follower: the native cursor must be there,
+    // and closing it brings the follower back without a mouse move.
+    {
+      const p = await open(browser, hide);
+      await p.evaluate(() => {
+        const d = document.createElement('dialog');
+        d.id = 'tdlg';
+        d.style.cssText = 'width:300px;height:160px;padding:0';
+        d.innerHTML = '<button id="tdlgb" style="margin:40px;padding:10px;display:block">In the dialog</button>';
+        document.body.appendChild(d);
+        const q = document.createElement('div');
+        q.id = 'tpop';
+        q.setAttribute('popover', 'manual');
+        q.style.cssText = 'width:240px;height:120px;inset:auto;left:100px;top:100px;margin:0';
+        q.innerHTML = '<div id="tpopl" style="margin:40px">In the popover</div>';
+        document.body.appendChild(q);
+      });
+      await moveAround(p, 300, 300); await sleep(400);
+      check('BC-13 precondition: custom cursor shows on the page', (await shown(p)) && (await hidden(p)));
+      await p.evaluate(() => document.getElementById('tdlg').showModal());
+      await sleep(100);
+      const r = await p.evaluate(() => { const b = document.getElementById('tdlgb').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+      await moveAround(p, r.x, r.y); await sleep(500);
+      check('BC-13 over a modal dialog: native cursor back, follower hidden', !(await hidden(p)) && !(await shown(p)), { hidden: await hidden(p), shown: await shown(p) });
+      await p.evaluate(() => document.getElementById('tdlg').close());
+      await sleep(400);
+      check('BC-13 after the dialog closes the follower returns without a move', (await shown(p)) && (await hidden(p)), { hidden: await hidden(p), shown: await shown(p) });
+      await p.evaluate(() => document.getElementById('tpop').showPopover());
+      await sleep(100);
+      const r2 = await p.evaluate(() => { const b = document.getElementById('tpopl').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+      await moveAround(p, r2.x, r2.y); await sleep(500);
+      check('BC-13 over a popover: native cursor back, follower hidden', !(await hidden(p)) && !(await shown(p)), { hidden: await hidden(p), shown: await shown(p) });
+      await p.evaluate(() => document.getElementById('tpop').hidePopover());
+      await sleep(400);
+      check('BC-13 after the popover closes the follower returns', (await shown(p)) && (await hidden(p)));
+      await p.__ctx.close();
+    }
+
     // BC-10: a shader that does not compile ends the smoke cleanly; dot and ring keep working.
     {
       const pre = "[window.WebGLRenderingContext,window.WebGL2RenderingContext].forEach(function(C){if(!C)return;var o=C.prototype.shaderSource;C.prototype.shaderSource=function(s){return o.call(this,s,'INVALID_SHADER');};});";

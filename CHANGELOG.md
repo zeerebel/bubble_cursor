@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Fixed: over a modal `<dialog>` or an open popover (painted above the follower) the native cursor stayed hidden when "Hide native cursor" was on and the follower was invisible, so there was no cursor at all. The follower now steps aside there and returns when the dialog closes or the popover toggles, without a mouse move (test `BC-13`; fullscreen was already handled).
+- Kit 1.0.2 (admin only).
 - Optimizer opt-outs now also carry `data-noptimize="1"` (Autoptimize's documented script attribute; confirmed in its source) so every Flux plugin sends the same set.
 
 ## v1.3.2 - Cursor safety hardening
