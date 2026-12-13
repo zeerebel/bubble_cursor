@@ -713,6 +713,8 @@ async function main() {
       await p.evaluate(() => document.getElementById('tdlg').close());
       await sleep(400);
       check('BC-13 after the dialog closes the follower returns without a move', (await shown(p)) && (await hidden(p)), { hidden: await hidden(p), shown: await shown(p) });
+      const ringBox = await ringAt(p, r.x + 15, r.y + 10, 3000);
+      check('BC-13 and it returns under the pointer, not at the spot it left from', ringBox && Math.abs(ringBox.cx - (r.x + 15)) < 3 && Math.abs(ringBox.cy - (r.y + 10)) < 3, { ring: ringBox && [ringBox.cx, ringBox.cy], pointer: [r.x + 15, r.y + 10] });
       await p.evaluate(() => document.getElementById('tpop').showPopover());
       await sleep(100);
       const r2 = await p.evaluate(() => { const b = document.getElementById('tpopl').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });

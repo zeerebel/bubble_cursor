@@ -403,7 +403,13 @@
 
       function onMove(e) {
         if (!followerOn) return;
-        if (inNative || fullscreenOn() || Date.now() - lastTouch < 1000) return;
+        if (inNative) {
+          // Aside over a native zone or the top layer: keep following the pointer without drawing, so the follower
+          // returns under it (not at the spot it left from) when the dialog closes.
+          if (Date.now() - lastTouch >= 1000) { mouseX = e.clientX; mouseY = e.clientY; }
+          return;
+        }
+        if (fullscreenOn() || Date.now() - lastTouch < 1000) return;
         if ((dot && !attached(dot)) || (ring && !attached(ring))) reattach();
         mouseX = e.clientX;
         mouseY = e.clientY;
