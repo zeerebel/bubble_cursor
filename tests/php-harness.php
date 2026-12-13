@@ -60,7 +60,10 @@ function esc_attr( $v ) { return htmlspecialchars( (string) $v, ENT_QUOTES, 'UTF
 function esc_url( $v ) { return $v; }
 function esc_html__( $v ) { return $v; }
 function __( $v ) { return $v; }
-function sanitize_text_field( $v ) { return trim( strip_tags( (string) $v ) ); }
+// Like WordPress: sanitize_text_field() also deletes percent-encoded octets (%20, %3C ...).
+function sanitize_text_field( $v ) { $v = trim( strip_tags( (string) $v ) ); while ( preg_match( '/%[a-f0-9]{2}/i', $v, $t_m ) ) { $v = str_replace( $t_m[0], '', $v ); } return trim( preg_replace( '/ +/', ' ', $v ) ); }
+if ( ! function_exists( 'wp_check_invalid_utf8' ) ) { function wp_check_invalid_utf8( $s ) { $s = (string) $s; return preg_match( '//u', $s ) ? $s : ''; } }
+if ( ! function_exists( 'wp_strip_all_tags' ) ) { function wp_strip_all_tags( $s, $breaks = false ) { $s = trim( strip_tags( preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', (string) $s ) ) ); return $breaks ? trim( preg_replace( '/[\r\n\t ]+/', ' ', $s ) ) : $s; } }
 function wp_enqueue_style( $h, $src, $deps, $ver ) { $GLOBALS['s']['enqueued'][ 'style:' . $h ] = compact( 'src', 'ver' ); }
 function wp_enqueue_script( $h, $src, $deps, $ver, $foot ) { $GLOBALS['s']['enqueued'][ $h ] = compact( 'src', 'ver', 'foot' ); }
 function wp_add_inline_script( $h, $code, $pos ) { $GLOBALS['s']['inline'][ $h ] = array( $code, $pos ); }
@@ -210,6 +213,7 @@ t_check( 'sanitize: missing label key falls back to View', 'View' === $san( arra
 t_check( 'sanitize: tags stripped from the label', 'bx' === $san( array( 'hover_label' => '<script>b</script>x' ) )['hover_label'] || false === strpos( $san( array( 'hover_label' => '<b>x</b>' ) )['hover_label'], '<' ) );
 t_check( 'sanitize: label capped at 40 characters', 40 === strlen( $san( array( 'hover_label' => str_repeat( 'a', 90 ) ) )['hover_label'] ) );
 t_check( 'sanitize: hover_text checkbox on/off', 1 === $san( array( 'hover_text' => '1' ) )['hover_text'] && 0 === $san( array() )['hover_text'] );
+t_check( 'sanitize: %xx inside an attribute value survives in the hover selector', 'a[href*="my%20work"] img' === $san( array( 'hover_selector' => 'a[href*="my%20work"] img' ) )['hover_selector'] );
 foreach ( array( '', 'screen', 'lighten', 'overlay', 'difference', 'exclusion', 'color-dodge', 'hard-light', 'soft-light' ) as $m ) {
 	t_check( "sanitize: ring_blend '$m' accepted", $m === $san( array( 'ring_blend' => $m ) )['ring_blend'] );
 }

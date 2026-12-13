@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Selector settings no longer go through `sanitize_text_field()` (outside review FF-08): WordPress deletes every `%xx` sequence there, so `a[href*="my%20work"]` was saved as `a[href*="mywork"]` and matched nothing. Tags, `<`, invalid UTF-8 and line breaks are still removed. The test stub now behaves like WordPress, and the new test fails on the old code.
 - Test: "hidden before first move" no longer depends on headless Chromium's own startup mousemove (moves are held until the test moves the mouse).
 - Top-layer check corrected (outside review FF-02): any modal `<dialog>` above the element now counts, not only the nearest open dialog, so content of a non-modal dialog nested inside a modal one also gets the native cursor back (nested-dialog test).
 - Uninstall guard corrected (outside review FF-01): this copy is now recognised by its own folder, not by `WP_UNINSTALL_PLUGIN`. A bulk delete uninstalls several plugins in one request and that constant keeps the first plugin's name, so the guard could skip cleanup for every other plugin in the batch; and a copy whose files were already deleted in the same bulk delete (the plugin list is cached) no longer blocks cleanup. `flux-family/tests/test-uninstall-guards.php` now covers both (68 checks).

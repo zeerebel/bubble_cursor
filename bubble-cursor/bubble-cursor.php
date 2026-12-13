@@ -503,7 +503,7 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 			$out['hover_text']     = empty( $input['hover_text'] ) ? 0 : 1;
 			// The default word may be blank (no word); only a missing key falls back to 'View'.
 			$out['hover_label']    = isset( $input['hover_label'] ) ? mb_substr( sanitize_text_field( $input['hover_label'] ), 0, 40 ) : $d['hover_label'];
-			$out['hover_selector'] = isset( $input['hover_selector'] ) ? sanitize_text_field( $input['hover_selector'] ) : $d['hover_selector'];
+			$out['hover_selector'] = isset( $input['hover_selector'] ) ? trim( preg_replace( '/\s+/', ' ', str_replace( '<', '', wp_strip_all_tags( wp_check_invalid_utf8( (string) $input['hover_selector'] ) ) ) ) ) : $d['hover_selector']; // Not sanitize_text_field(): it deletes %xx, which a selector can contain.
 			if ( '' === trim( $out['hover_selector'] ) ) {
 				$out['hover_selector'] = $d['hover_selector'];
 			}
