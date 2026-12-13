@@ -98,6 +98,14 @@ async function open(browser, o, ctxOpts) {
     if (m.type() === 'error') p.errs.push('console.error: ' + m.text());
     if (m.type() === 'warning' && /\[BubbleCursor\]/.test(m.text())) p.warns.push(m.text());
   });
+  // o.holdMoves: headless Chromium sometimes sends a mousemove of its own right after load, which (correctly) shows the
+  // cursor and makes a "nothing before the first move" check depend on timing. A capture listener registered before the
+  // plugin swallows mousemoves until the test lets them through (window.__holdMoves = false).
+  await p.addInitScript((hold) => {
+    window.__holdMoves = !!hold;
+    window.__heldMoves = 0;
+    window.addEventListener('mousemove', (e) => { if (window.__holdMoves) { window.__heldMoves++; e.stopImmediatePropagation(); } }, true);
+  }, !!(o && o.holdMoves));
   await p.addInitScript(() => {
     window.__draws = 0;
     window.__raf = 0;
@@ -163,9 +171,10 @@ async function main() {
 
   console.log('\n[1] baseline, visibility, hover and text states (desktop 1440x800, hostile host CSS)');
   {
-    const p = await open(browser, {});
+    const p = await open(browser, { holdMoves: true });
     check('dot/ring/canvas created once', JSON.stringify(await counts(p)) === '{"dot":1,"ring":1,"canvas":1}', await counts(p));
     check('hidden before first move', (await op(p, '.bc-dot')) === 0 && (await op(p, '.bc-ring')) === 0);
+    await p.evaluate(() => { window.__holdMoves = false; });
     await moveAround(p, 300, 300); await sleep(500);
     check('dot visible after mouse move', (await op(p, '.bc-dot')) === 1, await op(p, '.bc-dot'));
     check('ring visible after mouse move', (await op(p, '.bc-ring')) === 1);
@@ -723,6 +732,18 @@ async function main() {
       await p.evaluate(() => document.getElementById('tpop').hidePopover());
       await sleep(400);
       check('BC-13 after the popover closes the follower returns', (await shown(p)) && (await hidden(p)));
+      await p.__ctx.close();
+    }
+
+    // BC-13b: a non-modal dialog nested in a modal one is still in the top layer: native cursor, follower aside.
+    {
+      const p = await open(browser, hide);
+      await moveAround(p, 300, 300); await sleep(400);
+      await p.evaluate(() => { const o = document.createElement('dialog'); o.id = 'odlg'; o.style.cssText = 'width:420px;height:260px;padding:0'; o.innerHTML = '<p style="margin:8px">outer</p><dialog id="idlg" style="position:static;margin:20px;width:300px;height:120px;padding:0"><button id="ibtn" style="margin:30px;padding:10px">Inside the inner dialog</button></dialog>'; document.body.appendChild(o); o.showModal(); document.getElementById('idlg').show(); });
+      await sleep(150);
+      const r = await p.evaluate(() => { const b = document.getElementById('ibtn').getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; });
+      await moveAround(p, r.x, r.y); await sleep(500);
+      check('BC-13b inside a non-modal dialog nested in a modal one: native cursor back, follower hidden', !(await hidden(p)) && !(await shown(p)), { hidden: await hidden(p), shown: await shown(p) });
       await p.__ctx.close();
     }
 

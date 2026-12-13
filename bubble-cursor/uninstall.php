@@ -11,9 +11,21 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 
 // Another copy of the plugin (a leftover folder, a manual re-upload) shares this option. Deleting one copy must not
 // wipe the settings of the copy that stays, so cleanup only runs when no other copy is installed.
-if ( function_exists( 'get_plugins' ) || ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) && ! function_exists( 'get_plugins' ) && ( include_once ABSPATH . 'wp-admin/includes/plugin.php' ) ) ) {
+// This copy is recognised by its own location, not by WP_UNINSTALL_PLUGIN: a bulk delete uninstalls several plugins
+// in one request and that constant keeps the name of the first one. A listed copy whose files are already gone (the
+// plugin list is cached during a bulk delete) does not count.
+if ( function_exists( 'get_plugins' ) || ( defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/plugin.php' ) && ( include_once ABSPATH . 'wp-admin/includes/plugin.php' ) ) ) {
+	$bubble_cursor_self = realpath( __DIR__ . '/bubble-cursor.php' );
 	foreach ( array_keys( (array) get_plugins() ) as $bubble_cursor_copy_file ) {
-		if ( 'bubble-cursor.php' === basename( $bubble_cursor_copy_file ) && $bubble_cursor_copy_file !== WP_UNINSTALL_PLUGIN ) {
+		if ( 'bubble-cursor.php' !== basename( $bubble_cursor_copy_file ) ) {
+			continue;
+		}
+		if ( defined( 'WP_PLUGIN_DIR' ) ) {
+			$bubble_cursor_copy_path = realpath( WP_PLUGIN_DIR . '/' . $bubble_cursor_copy_file );
+			if ( $bubble_cursor_copy_path && $bubble_cursor_copy_path !== $bubble_cursor_self ) {
+				return;
+			}
+		} elseif ( WP_UNINSTALL_PLUGIN !== $bubble_cursor_copy_file ) {
 			return;
 		}
 	}

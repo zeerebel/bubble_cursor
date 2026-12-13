@@ -286,17 +286,17 @@
       function attached(el) { return !!(el && document.documentElement.contains(el)); }
       function followerAttached() { return attached(dot) || attached(ring); }
       function fullscreenOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
-      function safeMatch(el, sel) { try { return el.matches(sel); } catch (err) { return false; } }
       // A modal dialog, an open popover or a fullscreen element sits in the browser top layer, ABOVE the follower:
       // over it the native cursor is the only one the visitor can see.
       function inTopLayer(el) {
         if (fullscreenOn()) return true;
         if (!el || !el.closest) return false;
-        var dlg = el.closest('dialog[open]');
-        // Without :modal support a modal cannot be told from a plain dialog: the native cursor is the safe side.
-        if (dlg && (safeMatch(dlg, ':modal') || !safeMatch(dlg, ':not(:modal)'))) return true;
-        var pop = el.closest('[popover]');
-        return !!(pop && safeMatch(pop, ':popover-open'));
+        // Any modal dialog above the element counts, not only the nearest open one: a non-modal dialog nested in a
+        // modal one is still in the top layer. Without :modal support every open dialog counts (native cursor: the safe side).
+        var modal;
+        try { modal = el.closest('dialog:modal'); } catch (eModal) { modal = el.closest('dialog[open]'); }
+        if (modal) return true;
+        try { return !!el.closest(':popover-open'); } catch (ePop) { return false; }
       }
       // A page script (PJAX / AJAX page swap) can wipe the body: put the elements back.
       function reattach() {
