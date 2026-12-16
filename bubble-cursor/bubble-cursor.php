@@ -573,9 +573,9 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 							<td><label><input type="checkbox" name="<?php echo esc_attr( $n ); ?>[enable]" value="1" <?php checked( $o['enable'], 1 ); ?>> <?php esc_html_e( 'Turn the whole effect on', 'bubble-cursor' ); ?></label></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Where to load', 'bubble-cursor' ); ?></th>
+							<th scope="row"><label for="bubble-cursor-scope"><?php esc_html_e( 'Where to load', 'bubble-cursor' ); ?></label></th>
 							<td>
-								<select name="<?php echo esc_attr( $n ); ?>[scope]">
+								<select id="bubble-cursor-scope" name="<?php echo esc_attr( $n ); ?>[scope]">
 									<option value="all" <?php selected( $o['scope'], 'all' ); ?>><?php esc_html_e( 'Entire site', 'bubble-cursor' ); ?></option>
 									<option value="front" <?php selected( $o['scope'], 'front' ); ?>><?php esc_html_e( 'Front page only', 'bubble-cursor' ); ?></option>
 								</select>
@@ -610,12 +610,12 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 					<h2 class="title"><?php esc_html_e( 'Colours & hover', 'bubble-cursor' ); ?></h2>
 					<table class="form-table" role="presentation">
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Dot colour', 'bubble-cursor' ); ?></th>
-							<td><input type="text" class="regular-text" name="<?php echo esc_attr( $n ); ?>[dot_color]" value="<?php echo esc_attr( $o['dot_color'] ); ?>" placeholder="#ffffff"> <span class="description"><?php esc_html_e( 'Hex, e.g. #ffffff', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-dot-color"><?php esc_html_e( 'Dot colour', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-dot-color" type="text" class="regular-text" name="<?php echo esc_attr( $n ); ?>[dot_color]" value="<?php echo esc_attr( $o['dot_color'] ); ?>" placeholder="#ffffff"> <span class="description"><?php esc_html_e( 'Hex, e.g. #ffffff', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Ring colour', 'bubble-cursor' ); ?></th>
-							<td><input type="text" class="regular-text" name="<?php echo esc_attr( $n ); ?>[ring_color]" value="<?php echo esc_attr( $o['ring_color'] ); ?>" placeholder="#ffffff"></td>
+							<th scope="row"><label for="bubble-cursor-ring-color"><?php esc_html_e( 'Ring colour', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-ring-color" type="text" class="regular-text" name="<?php echo esc_attr( $n ); ?>[ring_color]" value="<?php echo esc_attr( $o['ring_color'] ); ?>" placeholder="#ffffff"></td>
 						</tr>
 						<tr>
 							<th scope="row"><?php esc_html_e( 'Hover word', 'bubble-cursor' ); ?></th>
@@ -625,23 +625,23 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Default hover label', 'bubble-cursor' ); ?></th>
+							<th scope="row"><label for="bubble-cursor-hover-label"><?php esc_html_e( 'Default hover label', 'bubble-cursor' ); ?></label></th>
 							<td>
-								<input type="text" class="regular-text" maxlength="40" name="<?php echo esc_attr( $n ); ?>[hover_label]" value="<?php echo esc_attr( $o['hover_label'] ); ?>" placeholder="View">
+								<input id="bubble-cursor-hover-label" type="text" class="regular-text" maxlength="40" name="<?php echo esc_attr( $n ); ?>[hover_label]" value="<?php echo esc_attr( $o['hover_label'] ); ?>" placeholder="View">
 								<p class="description"><?php esc_html_e( 'The word shown for links and buttons that have no label of their own (default "View"). Leave blank for no default word. Add data-bubble-cursor-text="Open" to any element to override per element, data-bubble-cursor-no-text (or an empty data-bubble-cursor-text) to show no word on it. Elementor containers using the "Cursor Hover Effect Text" setting are detected automatically.', 'bubble-cursor' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Hover selector', 'bubble-cursor' ); ?></th>
+							<th scope="row"><label for="bubble-cursor-hover-selector"><?php esc_html_e( 'Hover selector', 'bubble-cursor' ); ?></label></th>
 							<td>
-								<input type="text" class="large-text code" name="<?php echo esc_attr( $n ); ?>[hover_selector]" value="<?php echo esc_attr( $o['hover_selector'] ); ?>">
+								<input id="bubble-cursor-hover-selector" type="text" class="large-text code" name="<?php echo esc_attr( $n ); ?>[hover_selector]" value="<?php echo esc_attr( $o['hover_selector'] ); ?>">
 								<p class="description"><?php esc_html_e( 'CSS selector for elements that trigger the enlarged ring (advanced).', 'bubble-cursor' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Ring blend mode', 'bubble-cursor' ); ?></th>
+							<th scope="row"><label for="bubble-cursor-ring-blend"><?php esc_html_e( 'Ring blend mode', 'bubble-cursor' ); ?></label></th>
 							<td>
-								<select name="<?php echo esc_attr( $n ); ?>[ring_blend]">
+								<select id="bubble-cursor-ring-blend" name="<?php echo esc_attr( $n ); ?>[ring_blend]">
 									<?php foreach ( self::ring_blend_modes() as $mode ) : ?>
 										<option value="<?php echo esc_attr( $mode ); ?>" <?php selected( $o['ring_blend'], $mode ); ?>><?php echo '' === $mode ? esc_html__( 'Normal', 'bubble-cursor' ) : esc_html( $mode ); ?></option>
 									<?php endforeach; ?>
@@ -654,20 +654,20 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 					<h2 class="title"><?php esc_html_e( 'Shape, size & transparency', 'bubble-cursor' ); ?></h2>
 					<table class="form-table" role="presentation">
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Dot size', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="1" min="2" max="40" name="<?php echo esc_attr( $n ); ?>[dot_size]" value="<?php echo esc_attr( $o['dot_size'] ); ?>"> <span class="description"><?php esc_html_e( 'px (default 8)', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-dot-size"><?php esc_html_e( 'Dot size', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-dot-size" type="number" step="1" min="2" max="40" name="<?php echo esc_attr( $n ); ?>[dot_size]" value="<?php echo esc_attr( $o['dot_size'] ); ?>"> <span class="description"><?php esc_html_e( 'px (default 8)', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Ring size', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="1" min="10" max="120" name="<?php echo esc_attr( $n ); ?>[ring_size]" value="<?php echo esc_attr( $o['ring_size'] ); ?>"> <span class="description"><?php esc_html_e( 'px (default 40)', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-ring-size"><?php esc_html_e( 'Ring size', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-ring-size" type="number" step="1" min="10" max="120" name="<?php echo esc_attr( $n ); ?>[ring_size]" value="<?php echo esc_attr( $o['ring_size'] ); ?>"> <span class="description"><?php esc_html_e( 'px (default 40)', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Ring thickness', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="0.5" min="0" max="8" name="<?php echo esc_attr( $n ); ?>[ring_border]" value="<?php echo esc_attr( $o['ring_border'] ); ?>"> <span class="description"><?php esc_html_e( 'px border (default 1.5)', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-ring-border"><?php esc_html_e( 'Ring thickness', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-ring-border" type="number" step="0.5" min="0" max="8" name="<?php echo esc_attr( $n ); ?>[ring_border]" value="<?php echo esc_attr( $o['ring_border'] ); ?>"> <span class="description"><?php esc_html_e( 'px border (default 1.5)', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Cursor opacity', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="0.05" min="0.1" max="1" name="<?php echo esc_attr( $n ); ?>[cursor_opacity]" value="<?php echo esc_attr( $o['cursor_opacity'] ); ?>"> <span class="description"><?php esc_html_e( 'Transparency of the dot + ring, 0.1–1 (default 1).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-cursor-opacity"><?php esc_html_e( 'Cursor opacity', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-cursor-opacity" type="number" step="0.05" min="0.1" max="1" name="<?php echo esc_attr( $n ); ?>[cursor_opacity]" value="<?php echo esc_attr( $o['cursor_opacity'] ); ?>"> <span class="description"><?php esc_html_e( 'Transparency of the dot + ring, 0.1–1 (default 1).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 					</table>
 
@@ -682,25 +682,25 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 							<td><label><input type="checkbox" name="<?php echo esc_attr( $n ); ?>[bloom]" value="1" <?php checked( $o['bloom'], 1 ); ?>> <?php esc_html_e( 'Soft glow around bright smoke', 'bubble-cursor' ); ?></label></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Bloom intensity', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="0.1" min="0" max="2" name="<?php echo esc_attr( $n ); ?>[bloom_intensity]" value="<?php echo esc_attr( $o['bloom_intensity'] ); ?>"> <span class="description"><?php esc_html_e( 'Strength of the glow, 0–2 (default 0.8).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-bloom-intensity"><?php esc_html_e( 'Bloom intensity', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-bloom-intensity" type="number" step="0.1" min="0" max="2" name="<?php echo esc_attr( $n ); ?>[bloom_intensity]" value="<?php echo esc_attr( $o['bloom_intensity'] ); ?>"> <span class="description"><?php esc_html_e( 'Strength of the glow, 0–2 (default 0.8).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Smoke intensity', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="0.1" min="0.2" max="3" name="<?php echo esc_attr( $n ); ?>[intensity]" value="<?php echo esc_attr( $o['intensity'] ); ?>"> <span class="description"><?php esc_html_e( 'Brightness / vividness of each puff, 0.2–3 (default 1).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-intensity"><?php esc_html_e( 'Smoke intensity', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-intensity" type="number" step="0.1" min="0.2" max="3" name="<?php echo esc_attr( $n ); ?>[intensity]" value="<?php echo esc_attr( $o['intensity'] ); ?>"> <span class="description"><?php esc_html_e( 'Brightness / vividness of each puff, 0.2–3 (default 1).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Swirl', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="1" min="0" max="50" name="<?php echo esc_attr( $n ); ?>[curl]" value="<?php echo esc_attr( $o['curl'] ); ?>"> <span class="description"><?php esc_html_e( 'How much the smoke curls / swirls, 0–50 (default 30).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-curl"><?php esc_html_e( 'Swirl', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-curl" type="number" step="1" min="0" max="50" name="<?php echo esc_attr( $n ); ?>[curl]" value="<?php echo esc_attr( $o['curl'] ); ?>"> <span class="description"><?php esc_html_e( 'How much the smoke curls / swirls, 0–50 (default 30).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Smoke opacity', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="0.05" min="0.1" max="1" name="<?php echo esc_attr( $n ); ?>[smoke_opacity]" value="<?php echo esc_attr( $o['smoke_opacity'] ); ?>"> <span class="description"><?php esc_html_e( 'Transparency of the whole smoke layer, 0.1–1 (default 1).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-smoke-opacity"><?php esc_html_e( 'Smoke opacity', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-smoke-opacity" type="number" step="0.05" min="0.1" max="1" name="<?php echo esc_attr( $n ); ?>[smoke_opacity]" value="<?php echo esc_attr( $o['smoke_opacity'] ); ?>"> <span class="description"><?php esc_html_e( 'Transparency of the whole smoke layer, 0.1–1 (default 1).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Quality', 'bubble-cursor' ); ?></th>
+							<th scope="row"><label for="bubble-cursor-quality"><?php esc_html_e( 'Quality', 'bubble-cursor' ); ?></label></th>
 							<td>
-								<select name="<?php echo esc_attr( $n ); ?>[quality]">
+								<select id="bubble-cursor-quality" name="<?php echo esc_attr( $n ); ?>[quality]">
 									<option value="low" <?php selected( $o['quality'], 'low' ); ?>><?php esc_html_e( 'Low (fastest)', 'bubble-cursor' ); ?></option>
 									<option value="medium" <?php selected( $o['quality'], 'medium' ); ?>><?php esc_html_e( 'Medium (default)', 'bubble-cursor' ); ?></option>
 									<option value="high" <?php selected( $o['quality'], 'high' ); ?>><?php esc_html_e( 'High (sharpest, heavier)', 'bubble-cursor' ); ?></option>
@@ -709,9 +709,9 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Smoke blend mode', 'bubble-cursor' ); ?></th>
+							<th scope="row"><label for="bubble-cursor-smoke-blend"><?php esc_html_e( 'Smoke blend mode', 'bubble-cursor' ); ?></label></th>
 							<td>
-								<select name="<?php echo esc_attr( $n ); ?>[smoke_blend]">
+								<select id="bubble-cursor-smoke-blend" name="<?php echo esc_attr( $n ); ?>[smoke_blend]">
 									<option value="" <?php selected( $o['smoke_blend'], '' ); ?>><?php esc_html_e( 'Normal (over content)', 'bubble-cursor' ); ?></option>
 									<option value="screen" <?php selected( $o['smoke_blend'], 'screen' ); ?>>screen</option>
 									<option value="lighten" <?php selected( $o['smoke_blend'], 'lighten' ); ?>>lighten</option>
@@ -725,20 +725,20 @@ if ( ! class_exists( 'Bubble_Cursor', false ) ) {
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Splat force', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="100" min="100" max="20000" name="<?php echo esc_attr( $n ); ?>[splat_force]" value="<?php echo esc_attr( $o['splat_force'] ); ?>"> <span class="description"><?php esc_html_e( 'How forcefully the mouse pushes the fluid (default 6000).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-splat-force"><?php esc_html_e( 'Splat force', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-splat-force" type="number" step="100" min="100" max="20000" name="<?php echo esc_attr( $n ); ?>[splat_force]" value="<?php echo esc_attr( $o['splat_force'] ); ?>"> <span class="description"><?php esc_html_e( 'How forcefully the mouse pushes the fluid (default 6000).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Splat radius', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="0.01" min="0.01" max="1" name="<?php echo esc_attr( $n ); ?>[splat_radius]" value="<?php echo esc_attr( $o['splat_radius'] ); ?>"> <span class="description"><?php esc_html_e( 'Size of each smoke puff (default 0.25).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-splat-radius"><?php esc_html_e( 'Splat radius', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-splat-radius" type="number" step="0.01" min="0.01" max="1" name="<?php echo esc_attr( $n ); ?>[splat_radius]" value="<?php echo esc_attr( $o['splat_radius'] ); ?>"> <span class="description"><?php esc_html_e( 'Size of each smoke puff (default 0.25).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Density fade', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="0.01" min="0.5" max="4" name="<?php echo esc_attr( $n ); ?>[density_dissipation]" value="<?php echo esc_attr( $o['density_dissipation'] ); ?>"> <span class="description"><?php esc_html_e( 'Higher = smoke fades faster (default 0.98).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-density-dissipation"><?php esc_html_e( 'Density fade', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-density-dissipation" type="number" step="0.01" min="0.5" max="4" name="<?php echo esc_attr( $n ); ?>[density_dissipation]" value="<?php echo esc_attr( $o['density_dissipation'] ); ?>"> <span class="description"><?php esc_html_e( 'Higher = smoke fades faster (default 0.98).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Velocity fade', 'bubble-cursor' ); ?></th>
-							<td><input type="number" step="0.01" min="0.5" max="4" name="<?php echo esc_attr( $n ); ?>[velocity_dissipation]" value="<?php echo esc_attr( $o['velocity_dissipation'] ); ?>"> <span class="description"><?php esc_html_e( 'Higher = motion settles faster (default 0.98).', 'bubble-cursor' ); ?></span></td>
+							<th scope="row"><label for="bubble-cursor-velocity-dissipation"><?php esc_html_e( 'Velocity fade', 'bubble-cursor' ); ?></label></th>
+							<td><input id="bubble-cursor-velocity-dissipation" type="number" step="0.01" min="0.5" max="4" name="<?php echo esc_attr( $n ); ?>[velocity_dissipation]" value="<?php echo esc_attr( $o['velocity_dissipation'] ); ?>"> <span class="description"><?php esc_html_e( 'Higher = motion settles faster (default 0.98).', 'bubble-cursor' ); ?></span></td>
 						</tr>
 					</table>
 

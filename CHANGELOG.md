@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Settings page: every field heading is now a `<label for>` tied to its control, so screen readers name each field (axe `label` / `select-name`, critical). Test: the hub probe `tests/family-wp/admin.js` ("every form control has an accessible name") fails on the old page and passes now.
 - Selector settings no longer go through `sanitize_text_field()` (outside review FF-08): WordPress deletes every `%xx` sequence there, so `a[href*="my%20work"]` was saved as `a[href*="mywork"]` and matched nothing. Tags, `<`, invalid UTF-8 and line breaks are still removed. The test stub now behaves like WordPress, and the new test fails on the old code.
 - Test: "hidden before first move" no longer depends on headless Chromium's own startup mousemove (moves are held until the test moves the mouse).
 - Top-layer check corrected (outside review FF-02): any modal `<dialog>` above the element now counts, not only the nearest open dialog, so content of a non-modal dialog nested inside a modal one also gets the native cursor back (nested-dialog test).
